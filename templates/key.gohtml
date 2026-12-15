@@ -1,0 +1,96 @@
+{{- /* The answer key. A separate document at a separate address, marked on
+      every page so a loose sheet is never mistaken for a question paper. */ -}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'none'; font-src 'self'; form-action 'none'; connect-src 'none'">
+<meta name="robots" content="noindex, nofollow">
+<title>Answer key · {{.Paper.Blueprint.Title}}{{if .Paper.Code}} · {{.Paper.Code}}{{end}}</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/print.css">
+</head>
+<body class="sheet key">
+
+<div class="stamp keystamp">
+  <p class="stampline">Answer key — not for candidates</p>
+</div>
+
+{{if .Broken}}
+<div class="stamp broken">
+  <p class="stampline">This key has {{len .Broken}} entry(ies) that could not be derived</p>
+  <ul>{{range .Broken}}<li>{{.}}</li>{{end}}</ul>
+</div>
+{{end}}
+
+<header class="masthead">
+  {{if .Centre}}<p class="centre">{{.Centre}}</p>{{end}}
+  <h1>Answer key: {{.Paper.Blueprint.Title}}</h1>
+  <dl class="facts">
+    <div><dt>Paper</dt><dd>{{.Paper.ID}}{{if .Paper.Code}} · {{.Paper.Code}}{{end}}</dd></div>
+    {{if .Paper.Batch}}<div><dt>Batch</dt><dd>{{.Paper.Batch}}</dd></div>{{end}}
+    {{if .Paper.SatOn}}<div><dt>Sat on</dt><dd>{{.Paper.SatOn}}</dd></div>{{end}}
+    <div><dt>Generated</dt><dd>{{.Paper.CreatedAt}}</dd></div>
+    <div><dt>Seed</dt><dd class="mono">{{.Paper.Seed}}</dd></div>
+    <div><dt>Bank fingerprint</dt><dd class="mono">{{.Paper.BankFingerprint}}</dd></div>
+    <div><dt>Questions</dt><dd>{{len .Key}}</dd></div>
+    <div><dt>Maximum marks</dt><dd>{{.TotalMarks}}</dd></div>
+  </dl>
+  <p class="repro">This paper can be reprinted exactly, and audited, from its seed and this bank fingerprint. Keep both.</p>
+</header>
+
+{{if .Paper.Shortfalls}}
+<section class="shortfalls">
+  <h2>This paper did not meet its blueprint</h2>
+  <table>
+    <thead><tr><th>Blueprint line</th><th class="num">Wanted</th><th class="num">Got</th><th class="num">Short</th><th>Why</th></tr></thead>
+    <tbody>
+      {{range .Paper.Shortfalls}}
+      <tr><td>{{.Cell.Describe}}</td><td class="num">{{.Required}}</td><td class="num">{{.Filled}}</td><td class="num short">{{.Short}}</td><td>{{.Reason}}</td></tr>
+      {{end}}
+    </tbody>
+  </table>
+  {{range .Paper.Warnings}}<p class="warn">{{.}}</p>{{end}}
+</section>
+{{end}}
+
+<main>
+  <table class="keytable">
+    <thead>
+      <tr><th class="num">Q</th><th>Answer</th><th class="num">Marks</th><th>Topic</th><th>Difficulty</th><th>Bloom's level</th><th>Bank id</th></tr>
+    </thead>
+    <tbody>
+      {{range .Key}}
+      <tr{{if .Broken}} class="brokenrow"{{end}}>
+        <td class="num">{{.Number}}</td>
+        <td class="answer">{{if .Broken}}<strong>could not be derived: {{.Broken}}</strong>{{else}}{{.Answer}}{{end}}</td>
+        <td class="num">{{.Marks}}</td>
+        <td>{{.Topic}}</td>
+        <td>{{.Difficulty.Label}}</td>
+        <td>{{.Bloom.Label}}</td>
+        <td class="mono">{{.QuestionID}}</td>
+      </tr>
+      {{end}}
+    </tbody>
+  </table>
+</main>
+
+<section class="coverage">
+  <h2>What this paper covered</h2>
+  <table>
+    <thead><tr><th>Topic</th><th>Difficulty</th><th>Bloom's level</th><th class="num">Questions</th><th class="num">Marks</th></tr></thead>
+    <tbody>
+      {{range .Coverage}}
+      <tr><td>{{.Topic}}</td><td>{{.Difficulty.Label}}</td><td>{{.Bloom.Label}}</td><td class="num">{{.Questions}}</td><td class="num">{{.Marks}}</td></tr>
+      {{end}}
+    </tbody>
+  </table>
+</section>
+
+<footer class="endmark">
+  <p>Answer key · paper {{.Paper.ID}} · seed {{.Paper.Seed}} · not for candidates</p>
+</footer>
+
+</body>
+</html>

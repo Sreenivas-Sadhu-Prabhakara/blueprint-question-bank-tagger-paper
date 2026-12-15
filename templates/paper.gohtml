@@ -1,0 +1,68 @@
+{{- /* The candidate's paper. It is rendered from a qbank.StudentPaper, which
+      carries no answer in any field, so nothing in this file could print one
+      even if it tried. */ -}}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'none'; font-src 'self'; form-action 'none'; connect-src 'none'">
+<meta name="robots" content="noindex, nofollow">
+<title>{{.Paper.Title}}{{if .Paper.Code}} · {{.Paper.Code}}{{end}}</title>
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/assets/print.css">
+</head>
+<body class="sheet">
+
+{{if .Paper.Incomplete}}
+<div class="stamp">
+  <p class="stampline">Incomplete — this paper does not meet its blueprint</p>
+  <ul>
+    {{range .Paper.ShortLines}}<li>{{.}}</li>{{end}}
+  </ul>
+</div>
+{{end}}
+
+<header class="masthead">
+  {{if .Centre}}<p class="centre">{{.Centre}}</p>{{end}}
+  <h1>{{.Paper.Title}}</h1>
+  {{if .Paper.Subtitle}}<p class="subtitle">{{.Paper.Subtitle}}</p>{{end}}
+  <dl class="facts">
+    {{if .Paper.Code}}<div><dt>Paper</dt><dd>{{.Paper.Code}}</dd></div>{{end}}
+    {{if .Paper.DurationMinutes}}<div><dt>Time</dt><dd>{{.Paper.DurationMinutes}} minutes</dd></div>{{end}}
+    <div><dt>Maximum marks</dt><dd>{{.Paper.TotalMarks}}</dd></div>
+    <div><dt>Questions</dt><dd>{{len .Paper.Items}}</dd></div>
+  </dl>
+  <div class="candidate">
+    <span>Name <i></i></span>
+    <span>Roll no. <i></i></span>
+  </div>
+  {{if .Paper.Instructions}}
+  <div class="instructions">
+    <h2>Instructions</h2>
+    <ol>{{range .Paper.Instructions}}<li>{{.}}</li>{{end}}</ol>
+  </div>
+  {{end}}
+</header>
+
+<main>
+  {{range .Paper.Items}}
+  <article class="q">
+    <p class="stem"><span class="num">{{.Number}}.</span> {{.Stem}} <span class="marks">[{{.Marks}}]</span></p>
+    {{if .Options}}
+    <ol class="opts">
+      {{range .Options}}<li><span class="letter">{{.Letter}}</span> {{.Text}}</li>{{end}}
+    </ol>
+    {{else}}
+    <div class="writing"></div>
+    {{end}}
+  </article>
+  {{end}}
+</main>
+
+<footer class="endmark">
+  <p>End of paper · {{len .Paper.Items}} questions · {{.Paper.TotalMarks}} marks</p>
+</footer>
+
+</body>
+</html>

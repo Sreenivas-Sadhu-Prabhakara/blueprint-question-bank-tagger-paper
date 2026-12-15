@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'">
+<title>Blueprint Question-Bank Tagger &amp; Paper Generator · Open MSME</title>
+<meta name="description" content="A free, single-binary tool for coaching, vocational and review centres: import and tag a question bank by topic, difficulty and Bloom's level, then generate balanced papers to a blueprint with shuffled options, an answer key derived from the shuffle, recent questions held back, and a stored seed that reprints any paper exactly.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Question Bank &amp; Papers <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <a class="home" href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Education &amp; skilling · India and the Philippines</p>
+    <h1>Tag your question bank once, then generate papers to a blueprint</h1>
+    <p class="lede">A centre's question bank is its most valuable asset and it usually lives in forty Word files. This tool brings it into one tagged register, then builds papers to a blueprint — so many on this topic, so many hard, so many at this cognitive level — with shuffled options, an answer key derived from the shuffle rather than stored as a letter, and questions from recent papers held back.</p>
+    <div class="who">
+      <span class="pill">Coaching, vocational and review centres</span>
+      <span class="pill">One binary, runs on your own machine</span>
+      <span class="pill">The bank never leaves it</span>
+    </div>
+  </section>
+
+  <div class="prose">
+
+    <h2>What it does</h2>
+    <p>Four things, and the first two are the reason it is worth having at all.</p>
+
+    <p><strong>It keeps the answer bound to the option, not to the letter.</strong> This is the defect the tool exists to make impossible. A question bank that records "the answer is C" produces a correct key right up to the moment somebody shuffles the options — and then it produces a confidently wrong key for a whole batch, with nothing on the page to show anything is amiss. In this tool the correct answer is the <em>identity</em> of the option the author ticked. The printed letter is worked out afterwards, from where that option landed in the shuffle. There is nowhere in the data model for a letter to be stored as an answer, and a test shuffles a question across forty seeds and asserts that the key still points at the same words every time.</p>
+
+    <p><strong>It refuses to hand back an unbalanced paper quietly.</strong> Filling a blueprint from a bank is a constraint problem, and sometimes it has no solution: the bank holds four hard questions on Optics and the blueprint wants six, or the ones it holds were all on last month's paper. The usual way to fail here is to fill what you can and say nothing. This tool reports, line by line, exactly how many questions each line is short of and why — whether the bank has none of that kind at all, whether the no-repeat window is holding them back, or whether another line of the same blueprint needed them. And a paper that is short cannot reach the history without somebody explicitly accepting it; when it does, it prints stamped <strong>INCOMPLETE</strong> with every short line named on the candidate's own copy.</p>
+
+    <p><strong>It avoids recent repeats, and says what that costs.</strong> You set a window — "nothing from the last three papers" — and the generator holds those questions back. When the window is what makes a blueprint unsatisfiable, the tool says so in those words and names the trade-off: how many of the missing questions relaxing it would fill, and that the alternative is candidates seeing a question again. It never quietly reuses a question the window excluded, and it never quietly drops the constraint.</p>
+
+    <p><strong>It makes every paper reproducible.</strong> Each generation is seeded explicitly, and the seed is stored on the paper along with a fingerprint of the bank it was drawn from. Six months later, "which paper did Batch A actually sit?" has an answer: the stored paper reprints exactly, and a replay from the seed tells you whether the bank has moved on since. Editing a question in the bank never changes a paper that has already been generated — every paper keeps its own snapshot of the wording and the option order it was printed with.</p>
+
+    <h2>Who it's for</h2>
+    <p>Academic teams at <strong>coaching centres, vocational institutes, review centres and test-prep outfits</strong> in India and the Philippines — the ones where the same four or five teachers write the questions, set the papers, print them and mark them, and where "make this week's test" currently means opening last term's file and editing it.</p>
+    <p>It suits a bank of a few hundred to a few thousand questions, which is where one person can still hold it in their head but no longer should.</p>
+
+    <h2>The blueprint, and what happens when it cannot be met</h2>
+    <p>A blueprint is a list of lines. Each line names a topic, a difficulty, a Bloom's level and a count, and any of the first three may be left blank to mean <em>any</em>:</p>
+<pre>Weekly test 14 — Physics
+  Thermodynamics · easy            2
+  Thermodynamics · hard            2
+  Kinematics                       4
+  Optics                           3</pre>
+    <p>Filling it is a matching problem, not a sequence of independent picks, because one question can satisfy several lines and taking it for one line denies it to another. The tool solves it with a maximum bipartite matching, so a line reported as short is <em>genuinely</em> short: a greedy fill can take the only question a narrow line could have used and then report a gap in the bank that does not exist, and that false report is exactly the kind of thing a head of department would act on.</p>
+    <p>When a line cannot be filled, the report names the line, the number wanted, the number found, the number short, how many questions in the whole bank fit that line, how many of those are being held back as recent, and a sentence saying which of those is the cause.</p>
+
+    <h2>Bloom's levels</h2>
+    <p>The six levels are the ones in the <strong>revised Bloom's taxonomy</strong> (Anderson and Krathwohl, 2001): remember, understand, apply, analyse, evaluate, create. They are a vocabulary, not a rule, and no authority requires a particular mix of them on a paper. The tool therefore ships no recommended distribution: the blueprint is yours, and the tool's job is to fill it honestly or say it cannot.</p>
+
+    <h2>Questions it does and does not handle</h2>
+    <ul>
+      <li><strong>One correct option.</strong> The ordinary MCQ. The key prints one letter.</li>
+      <li><strong>More than one correct option.</strong> The key prints every letter, derived independently from each correct option's position after the shuffle.</li>
+      <li><strong>Short answer.</strong> No options; the author's model answer goes on the key and the paper gets ruled space. The model answer is never in the data the candidate's paper is built from.</li>
+      <li><strong>Options that must not move.</strong> An option reading "All of the above" is nonsense anywhere but last. Mark the question and its options stay in the order you wrote them, while the rest of the paper still shuffles.</li>
+      <li><strong>Not handled:</strong> images and diagrams in questions, matching and assertion-reason formats, negative marking schemes, and anything that needs mathematical typesetting. A question is plain text here. If your bank needs equations, this tool is not yet the right home for it.</li>
+    </ul>
+
+    <h2>Tagging, and the questions that are not tagged</h2>
+    <p>A question with no topic, no difficulty or no Bloom's level is <strong>never put on a paper</strong> — not even on a line that asks for any topic, because a blueprint is a claim about what a paper covers and an untagged question covers nothing. Such questions stay in the bank, are counted in a banner at the top of the interface, and are listed with the tags they are missing. An import of four hundred untagged questions that silently contributed nothing to a blueprint is the failure this is guarding against.</p>
+
+    <h2>Importing a bank</h2>
+    <p>One CSV, in <strong>this tool's own layout</strong> — there is no published standard for a question-bank file and this is not an attempt to imitate one. The columns are <code>id, topic, difficulty, bloom, marks, type, noshuffle, stem, options, answer, source, notes</code>; options are separated by a vertical bar, and the answer is given as the letters of the options <em>in that row</em>, which the tool converts into the identity of those options as it reads them.</p>
+    <p>Every row that cannot be read is reported with the line it came from, and the rest of the file still imports. A row that says the same thing as a row already in the bank, or as an earlier row in the same file, is held back and reported — the same question coming in from two teachers' files is how a bank fills up with duplicates. A row whose commas were never quoted, which would otherwise shift every later column along and cut a model answer in half, is refused with the text that shifted quoted back at you.</p>
+
+    <h2>Printing</h2>
+    <p>The question paper and the answer key are two separate documents at two separate addresses, built from two different data types. The candidate's paper is rendered from a structure that has no field an answer could travel in, so no template mistake can put the key on it. The key is marked <em>not for candidates</em> on its face and in its footer, and carries the seed and bank fingerprint the paper can be audited from.</p>
+    <p>Both are laid out for <strong>A4</strong> with a 15mm margin and were checked in a browser at that size: no horizontal overflow, and every question block short enough to fit inside one printable page and marked <code>break-inside: avoid</code>, so no question is ever split across a page with half its options on the next one.</p>
+
+    <h2>Install &amp; run</h2>
+    <p>One binary, nothing outside the Go standard library. With Go 1.25 or later:</p>
+    <pre># build it once, then run the binary anywhere
+go build -o blueprint-question-bank-tagger-paper .
+./blueprint-question-bank-tagger-paper
+
+# or run it straight from the source directory
+go run .
+
+# choose a different port or bank file
+./blueprint-question-bank-tagger-paper -addr 127.0.0.1:8137 -data ~/question-bank.json
+
+# run the tests
+go test ./...</pre>
+    <p>Then open <code>http://127.0.0.1:8080/</code>. It binds to the loopback address, so it is not reachable from your network unless you deliberately change <code>-addr</code>.</p>
+
+    <h2>What it stores, and who can read it</h2>
+    <p>One JSON file, at the path given by <code>-data</code>, printed when the tool starts and shown in the interface. It holds your questions, their answers, your saved blueprints and every paper you have generated. It is written atomically — to a temporary file in the same directory, then renamed into place — so an interrupted write cannot corrupt what you already had, and with <strong>owner-only permissions (mode 0600)</strong>: on the machine it runs on, the user account that runs the tool can read it and no other account can. Back it up by copying that one file; it is the bank.</p>
+    <p>A question bank with its answer keys in it is a commercial asset and this tool treats it as one. Nothing leaves your machine. The interface is embedded in the binary, the tool binds to loopback, and it makes <strong>no outbound network call of any kind</strong> — no account, no telemetry, no analytics, no update check, no third-party script or font. An answer key is never in anything handed to a student, and an exported key's filename names the paper and never the batch, because a filename gets read over somebody's shoulder.</p>
+
+    <h2>Features</h2>
+    <div class="featgrid">
+      <div class="feat">
+        <h3>A key that survives the shuffle</h3>
+        <p>The answer is the identity of an option. The letter is derived from where that option landed. Shuffle it forty ways and the key follows the words, never the position.</p>
+      </div>
+      <div class="feat">
+        <h3>Shortfalls, line by line</h3>
+        <p>Wanted, got, short, how many fit in the whole bank, how many are held back as recent, and a sentence saying which of those is the cause.</p>
+      </div>
+      <div class="feat">
+        <h3>A real matching, not a greedy fill</h3>
+        <p>Maximum bipartite matching across the blueprint's lines, so a line reported as unfillable really is unfillable and not just unlucky in the order it was processed.</p>
+      </div>
+      <div class="feat">
+        <h3>Reproducible papers</h3>
+        <p>An explicit seed, stored on the paper with a fingerprint of the bank. Reprint it exactly, or replay it to see whether the bank has changed since.</p>
+      </div>
+      <div class="feat">
+        <h3>No-repeat window, with its price stated</h3>
+        <p>Hold back anything from the last <em>n</em> papers. When that is what makes a blueprint impossible, the tool says so and says how much relaxing it would buy.</p>
+      </div>
+      <div class="feat">
+        <h3>Untagged questions counted, never used</h3>
+        <p>A missing tag keeps a question off every paper and puts it in a banner, rather than letting an untagged import quietly contribute nothing.</p>
+      </div>
+      <div class="feat">
+        <h3>Duplicates caught on the way in</h3>
+        <p>Questions are fingerprinted by what they say, ignoring their id, their tags and the order the options were typed, so the same question from two files is recognised as one.</p>
+      </div>
+      <div class="feat">
+        <h3>Print-ready A4, verified in print</h3>
+        <p>Paper and key as separate documents, checked at A4 in a browser for overflow and for questions that would split across a page.</p>
+      </div>
+      <div class="feat">
+        <h3>An append-only paper history</h3>
+        <p>A generated paper is a record of what candidates were given: never edited, never deleted. Editing the bank afterwards leaves every past paper and key untouched.</p>
+      </div>
+    </div>
+
+    <h2>Where we stopped short</h2>
+    <details class="assumptions">
+      <summary>Every judgement call in this tool, and what it rests on</summary>
+      <p><strong>Three difficulty levels, not a number.</strong> Easy, medium and hard, because that is what the papers we were shown already use. A numeric scale invites an average, and the average of a hard question and an easy one is not a medium question.</p>
+      <p><strong>Six Bloom's levels.</strong> The revised taxonomy of Anderson and Krathwohl (2001). The parser also accepts the older words — knowledge, comprehension, application, synthesis — and both spellings of "analyse", because real blueprints are typed both ways.</p>
+      <p><strong>No recommended blueprint, anywhere in this tool.</strong> There is no shipped "30 per cent easy, 50 medium, 20 hard" and no suggested Bloom's mix. Those numbers vary by board, by course and by the week of the term, and a plausible-looking default would be followed.</p>
+      <p><strong>The random number generator is written out in this repository.</strong> SplitMix64 with a Fisher-Yates shuffle, rather than the standard library's, so that the sequence for a given seed is fixed by a file in this repo and cannot change under a stored seed when a dependency or a language version moves. A test pins the first five values from seed nought.</p>
+      <p><strong>The duplicate check ignores tags and marks.</strong> Two files disagreeing about a question's difficulty are still two copies of one question, and the disagreement is something to look at rather than a reason to keep both.</p>
+      <p><strong>Untagged means unusable, which is a choice.</strong> It would be possible to let an untagged question fill a wide-open blueprint line. We judged that a blueprint is a statement about coverage, so it should draw only on questions that have been placed. The questions are counted and listed rather than hidden.</p>
+      <p><strong>The paper history is append-only and there is no delete for a question either.</strong> A question is retired, not deleted: a paper that used it still reprints, and losing an item from a bank to a mis-click is not a recoverable mistake.</p>
+      <p><strong>Marks are whole numbers.</strong> Half-mark schemes exist; this tool does not carry them, and a question worth half a mark cannot be entered. If that matters to you, it is a real limitation rather than an oversight.</p>
+      <p><strong>No images, no equations, no matching or assertion-reason formats, and no negative marking.</strong> A question is plain text. These are all real things real centres need, and none of them is here.</p>
+      <p><strong>The printed layout was checked in a browser at A4, not on a printer.</strong> Margins, and therefore where pages break, differ a little between printers and drivers. Every question is marked not to split and is short enough that it does not have to; print one paper before you print thirty.</p>
+      <p><strong>Nothing in this tool is a regulatory claim.</strong> It implements no statute, cites no circular, and asserts no examination board's rules. It arranges your own questions to your own blueprint, and the academic judgement in a paper remains entirely yours.</p>
+    </details>
+
+    <div class="note">
+      <p><strong>This tool knows only what you typed into it.</strong> A question tagged wrongly stays tagged wrongly, and a paper generated from a mis-tagged bank is balanced only on paper. Read the coverage table the tool prints beside each paper: it says what the paper actually covers, which is the check that catches a bad tag.</p>
+      <p>It submits nothing on your behalf, is connected to no examination system, and makes no claim that a paper generated with it meets any board's requirements. The question bank is yours, the blueprint is yours, and so is the responsibility for what goes out to candidates.</p>
+    </div>
+
+  </div>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/openmsme/">All tools</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+</body>
+</html>

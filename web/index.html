@@ -1,0 +1,329 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; base-uri 'self'; img-src 'self' data:; style-src 'self'; script-src 'self'; font-src 'self'; form-action 'self'; connect-src 'self'">
+<meta name="robots" content="noindex, nofollow">
+<title>Blueprint Question-Bank Tagger &amp; Paper Generator · Open MSME</title>
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<script src="assets/theme-init.js"></script>
+<link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="assets/accent.css">
+<link rel="stylesheet" href="assets/app.css">
+</head>
+<body>
+
+<header class="topbar">
+  <div class="wrap">
+    <span class="brand"><span class="dot"></span> Question Bank &amp; Papers <span class="tag">Open MSME</span></span>
+    <span class="sp"></span>
+    <span class="tag" id="data-file" title="Where your question bank is stored"></span>
+    <button class="themer" type="button" data-themer>Theme</button>
+  </div>
+</header>
+
+<main class="wrap">
+
+  <section class="hero">
+    <p class="eyebrow">Education &amp; skilling · India and the Philippines</p>
+    <h1>Tag your question bank once, then generate papers to a blueprint</h1>
+    <p class="lede">Import the questions you already have, tag them by topic, difficulty and Bloom's level, and generate balanced papers with shuffled options, a key derived from the shuffle, and recent questions held back. Every paper stores its seed, so any paper can be reprinted or audited years later.</p>
+    <div class="who">
+      <span class="pill">Coaching, vocational and review centres</span>
+      <span class="pill">Runs on your machine · the bank never leaves it</span>
+    </div>
+  </section>
+
+  <div class="counts" id="stats"></div>
+
+  <p class="alarm" id="untagged-banner" role="status" hidden></p>
+
+  <nav class="tabs seg" aria-label="Sections">
+    <button type="button" data-tab="bank" aria-pressed="true">Question bank</button>
+    <button type="button" data-tab="editor" aria-pressed="false">Add or edit a question</button>
+    <button type="button" data-tab="generate" aria-pressed="false">Blueprint &amp; generate</button>
+    <button type="button" data-tab="papers" aria-pressed="false">Papers generated</button>
+    <button type="button" data-tab="data" aria-pressed="false">Import, export &amp; settings</button>
+  </nav>
+
+  <p class="flash" id="flash" role="status" aria-live="polite" hidden></p>
+
+  <!-- ───────── the bank ───────── -->
+  <section class="card panel" id="panel-bank">
+    <h2>Every question in the bank</h2>
+    <div class="row4 filters">
+      <div class="field">
+        <label for="f-topic">Topic</label>
+        <select id="f-topic"></select>
+      </div>
+      <div class="field">
+        <label for="f-difficulty">Difficulty</label>
+        <select id="f-difficulty"></select>
+      </div>
+      <div class="field">
+        <label for="f-bloom">Bloom's level</label>
+        <select id="f-bloom"></select>
+      </div>
+      <div class="field">
+        <label for="f-state">Show</label>
+        <select id="f-state">
+          <option value="all">Everything</option>
+          <option value="usable">Ready to use</option>
+          <option value="untagged">Needs tagging</option>
+          <option value="retired">Retired</option>
+          <option value="unused">Never been on a paper</option>
+        </select>
+      </div>
+    </div>
+    <div class="field">
+      <label for="f-text">Find text <span class="hint">in the question or its options</span></label>
+      <div class="inp"><input type="search" id="f-text" placeholder="refraction"></div>
+    </div>
+
+    <p class="note" id="bank-showing"></p>
+    <div id="bank-list"></div>
+    <p class="empty" id="bank-empty" hidden>Nothing here yet. Import a CSV under <strong>Import, export &amp; settings</strong>, or add a question by hand.</p>
+
+    <h3 class="sub">Where the bank is thick and where it is thin</h3>
+    <p class="hint">A blueprint can only ask for what the bank holds. This is the bank's own coverage, counting only questions that are fully tagged and not retired.</p>
+    <div class="tablewrap">
+      <table class="breakdown" id="grid-table">
+        <thead><tr><th>Topic</th><th>Difficulty</th><th>Bloom's level</th><th class="num">Questions</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="grid-empty" hidden>No fully tagged questions yet.</p>
+  </section>
+
+  <!-- ───────── the editor ───────── -->
+  <section class="card panel" id="panel-editor" hidden>
+    <h2 id="editor-heading">Add a question</h2>
+    <p class="hint">The correct answer is stored as the identity of the option you tick, never as a letter. Shuffling the options on a paper moves the letter on the key and never the answer.</p>
+
+    <div class="field">
+      <label for="q-stem">The question</label>
+      <div class="inp"><textarea id="q-stem" rows="3" placeholder="The SI unit of thermodynamic temperature is the"></textarea></div>
+    </div>
+
+    <div class="row4">
+      <div class="field">
+        <label for="q-type">Shape</label>
+        <select id="q-type"></select>
+      </div>
+      <div class="field">
+        <label for="q-topic">Topic</label>
+        <div class="inp"><input type="text" id="q-topic" list="topic-list" placeholder="Thermodynamics"></div>
+        <datalist id="topic-list"></datalist>
+      </div>
+      <div class="field">
+        <label for="q-difficulty">Difficulty</label>
+        <select id="q-difficulty"></select>
+      </div>
+      <div class="field">
+        <label for="q-bloom">Bloom's level</label>
+        <select id="q-bloom"></select>
+      </div>
+    </div>
+
+    <div class="row4">
+      <div class="field">
+        <label for="q-marks">Marks</label>
+        <div class="inp"><input type="number" id="q-marks" min="1" max="100" step="1" value="1"></div>
+      </div>
+      <div class="field">
+        <label for="q-source">Source <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="q-source" placeholder="2024 mock, paper 2"></div>
+      </div>
+      <div class="field span2">
+        <label for="q-notes">Notes <span class="hint">optional, never printed on a paper</span></label>
+        <div class="inp"><input type="text" id="q-notes"></div>
+      </div>
+    </div>
+
+    <div id="q-options-block">
+      <h3 class="sub">Options <span class="hint">tick every option that is correct</span></h3>
+      <div id="q-options"></div>
+      <div class="btnrow">
+        <button class="btn ghost" type="button" id="q-add-option">Add an option</button>
+      </div>
+      <div class="toggles">
+        <label><input type="checkbox" id="q-noshuffle"> Keep these options in this order when a paper shuffles — for &ldquo;All of the above&rdquo; and the like</label>
+      </div>
+    </div>
+
+    <div class="field" id="q-model-block" hidden>
+      <label for="q-model">Model answer <span class="hint">printed on the key, never on the paper</span></label>
+      <div class="inp"><textarea id="q-model" rows="3"></textarea></div>
+    </div>
+
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="q-save">Save the question</button>
+      <button class="btn ghost" type="button" id="q-clear">Clear the form</button>
+    </div>
+  </section>
+
+  <!-- ───────── blueprint and generate ───────── -->
+  <section class="card panel" id="panel-generate" hidden>
+    <h2>The blueprint</h2>
+    <p class="hint">One line per requirement. Leave a field blank to mean &ldquo;any&rdquo;: a line with only a topic takes questions of any difficulty and any level on that topic. A question with a missing tag is never used, however open the line.</p>
+
+    <div class="row4">
+      <div class="field span2">
+        <label for="bp-title">Paper title <span class="hint">printed at the top of the sheet</span></label>
+        <div class="inp"><input type="text" id="bp-title" placeholder="Weekly test 14 — Physics"></div>
+      </div>
+      <div class="field">
+        <label for="bp-duration">Minutes <span class="hint">optional</span></label>
+        <div class="inp"><input type="number" id="bp-duration" min="0" max="600" step="5"></div>
+      </div>
+      <div class="field">
+        <label for="bp-name">Save this blueprint as <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="bp-name" list="blueprint-list" placeholder="Weekly physics"></div>
+        <datalist id="blueprint-list"></datalist>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="bp-subtitle">Subtitle <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="bp-subtitle" placeholder="Batch A · Chapters 1–4"></div>
+      </div>
+      <div class="field">
+        <label for="bp-instructions">Instructions <span class="hint">one per line</span></label>
+        <div class="inp"><textarea id="bp-instructions" rows="2" placeholder="Answer all questions.&#10;Use of a calculator is not permitted."></textarea></div>
+      </div>
+    </div>
+
+    <h3 class="sub">Lines</h3>
+    <div id="bp-cells"></div>
+    <div class="btnrow">
+      <button class="btn ghost" type="button" id="bp-add-cell">Add a line</button>
+      <button class="btn ghost" type="button" id="bp-save">Save the blueprint</button>
+      <button class="btn ghost" type="button" id="bp-delete" hidden>Delete the saved blueprint</button>
+    </div>
+    <p class="note" id="bp-total"></p>
+
+    <h3 class="sub">How this paper is to be generated</h3>
+    <div class="row4">
+      <div class="field">
+        <label for="g-seed">Seed <span class="hint">stored on the paper; the same seed reprints it exactly</span></label>
+        <div class="inp"><input type="number" id="g-seed" step="1"></div>
+      </div>
+      <div class="field">
+        <label for="g-exclude">Avoid questions from the last <span class="hint">papers; 0 allows repeats</span></label>
+        <div class="inp"><input type="number" id="g-exclude" min="0" max="200" step="1" value="3"></div>
+      </div>
+      <div class="field">
+        <label for="g-code">Paper code <span class="hint">optional, e.g. SET-A</span></label>
+        <div class="inp"><input type="text" id="g-code" placeholder="SET-A"></div>
+      </div>
+      <div class="field">
+        <label for="g-batch">Batch <span class="hint">optional</span></label>
+        <div class="inp"><input type="text" id="g-batch" placeholder="Batch A"></div>
+      </div>
+    </div>
+    <div class="row2">
+      <div class="field">
+        <label for="g-saton">Date sat <span class="hint">optional</span></label>
+        <div class="inp"><input type="date" id="g-saton"></div>
+      </div>
+      <div class="toggles">
+        <label><input type="checkbox" id="g-shuffle-options" checked> Shuffle the options</label>
+        <label><input type="checkbox" id="g-shuffle-questions"> Shuffle the question order too</label>
+      </div>
+    </div>
+
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="g-preview">Generate a preview</button>
+      <button class="btn" type="button" id="g-save" hidden>Save this paper and print it</button>
+      <button class="btn ghost" type="button" id="g-reseed">New seed</button>
+    </div>
+
+    <div id="g-result"></div>
+  </section>
+
+  <!-- ───────── papers ───────── -->
+  <section class="card panel" id="panel-papers" hidden>
+    <h2>Every paper generated from this bank</h2>
+    <p class="hint">A paper is never edited and never deleted: it is the record of what a batch actually sat. Reprint it from here, or check that its seed still reproduces it against the bank as it stands today.</p>
+    <div class="tablewrap">
+      <table class="breakdown" id="papers-table">
+        <thead>
+          <tr><th>Paper</th><th>Title</th><th>Batch</th><th>Sat</th><th class="num">Qs</th><th class="num">Marks</th><th>Seed</th><th>State</th><th></th></tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="empty" id="papers-empty" hidden>No paper has been generated yet.</p>
+    <div id="verify-result"></div>
+  </section>
+
+  <!-- ───────── data ───────── -->
+  <section class="card panel" id="panel-data" hidden>
+    <h2>Import a question bank</h2>
+    <p class="hint">A CSV in this tool's own layout. Every row that cannot be read is reported with the line it came from; nothing is dropped silently, and a question that already says the same thing as one in the bank is held back rather than imported twice.</p>
+    <div class="btnrow">
+      <a class="btn ghost" href="api/sample.csv" download>Download a template with two rows in it</a>
+      <a class="btn ghost" href="api/questions.csv" download>Export the whole bank as CSV</a>
+    </div>
+    <div class="field">
+      <label for="import-file">Choose a CSV file</label>
+      <div class="inp"><input type="file" id="import-file" accept=".csv,text/csv"></div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="import-run" disabled>Import it</button>
+    </div>
+    <div id="import-report"></div>
+
+    <h3 class="sub">The layout this tool reads and writes</h3>
+    <div class="tablewrap">
+      <table class="breakdown">
+        <thead><tr><th>Column</th><th>What goes in it</th></tr></thead>
+        <tbody>
+          <tr><td class="mono">id</td><td>Leave blank for a new question. An id already in the bank is reported, not overwritten.</td></tr>
+          <tr><td class="mono">topic</td><td>Your own words. Blank is allowed; the question then waits to be tagged.</td></tr>
+          <tr><td class="mono">difficulty</td><td><span class="mono">easy</span>, <span class="mono">medium</span> or <span class="mono">hard</span>.</td></tr>
+          <tr><td class="mono">bloom</td><td><span class="mono">remember</span>, <span class="mono">understand</span>, <span class="mono">apply</span>, <span class="mono">analyse</span>, <span class="mono">evaluate</span> or <span class="mono">create</span>.</td></tr>
+          <tr><td class="mono">marks</td><td>A whole number, at least 1. Blank means 1.</td></tr>
+          <tr><td class="mono">type</td><td><span class="mono">single</span>, <span class="mono">multi</span> or <span class="mono">short</span>. Blank means single.</td></tr>
+          <tr><td class="mono">noshuffle</td><td><span class="mono">y</span> keeps the options in the order written.</td></tr>
+          <tr><td class="mono">stem</td><td>The question itself. Required.</td></tr>
+          <tr><td class="mono">options</td><td>The choices, separated by <span class="mono">|</span>. Empty for a short-answer question.</td></tr>
+          <tr><td class="mono">answer</td><td>The correct letter or letters against the options in this row — <span class="mono">A</span>, or <span class="mono">A|C</span>. For a short-answer question, the model answer itself.</td></tr>
+          <tr><td class="mono">source</td><td>Where it came from.</td></tr>
+          <tr><td class="mono">notes</td><td>Anything else. Never printed on a paper.</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <p class="note"><strong>This layout is this tool's own.</strong> No board or authority publishes a question-bank CSV format, and this one is not an attempt to imitate any. It exists so a bank can be got in and out of this tool in one piece.</p>
+
+    <h3 class="sub">Settings</h3>
+    <div class="row2">
+      <div class="field">
+        <label for="s-centre">Centre name <span class="hint">printed at the top of each paper</span></label>
+        <div class="inp"><input type="text" id="s-centre" placeholder="Sunrise Coaching Centre"></div>
+      </div>
+      <div class="field">
+        <label>Where the bank is stored</label>
+        <p class="mono" id="data-file-full"></p>
+      </div>
+    </div>
+    <div class="btnrow">
+      <button class="btn primary" type="button" id="s-save">Save</button>
+    </div>
+    <p class="note">The bank lives in that one file, written with owner-only permissions. Back it up by copying it. Nothing in this tool makes any outbound network connection: there is no account, no telemetry and no copy of your questions anywhere else.</p>
+  </section>
+
+</main>
+
+<footer class="foot">
+  <div class="wrap">
+    <span>Open MSME · free tools for small businesses · MIT licensed</span>
+    <span><a href="https://sreenivas-sadhu-prabhakara.github.io/blueprint-question-bank-tagger-paper/">About this tool</a></span>
+  </div>
+</footer>
+
+<script src="assets/ui.js"></script>
+<script src="assets/app.js"></script>
+</body>
+</html>

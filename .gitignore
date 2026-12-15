@@ -1,0 +1,19 @@
+# the built binary
+/blueprint-question-bank-tagger-paper
+/blueprint-question-bank-tagger-paper.exe
+
+# the question bank itself — the centre's own asset, never commit it
+*-data.json
+*-data.json.tmp-*
+question-bank.csv
+answer-key-*.csv
+
+# scratch space for this build
+.tmp/
+
+# editor and OS litter
+.DS_Store
+*.swp
+*~
+.idea/
+.vscode/
